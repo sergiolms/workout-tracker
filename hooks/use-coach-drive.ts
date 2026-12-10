@@ -30,12 +30,21 @@ export function useCoachDrive(uid: string | null, ready: boolean, revision?: num
   const revisionKey = uid + ':' + (revision ?? '') + ':' + (updatedAt ?? '');
 
   useEffect(() => {
-    setPreference(uid ? readPreference(uid) : null);
-    setCredential(null);
-    setBusy(false);
-    setError('');
+    let active = true;
     last.current = null;
+    // Restore the account-specific browser preference after the effect starts.
+    // The guard prevents an obsolete account from restoring its state.
+    const restore = async () => {
+      await Promise.resolve();
+      if (!active) return;
+      setPreference(uid ? readPreference(uid) : null);
+      setCredential(null);
+      setBusy(false);
+      setError('');
+    };
+    void restore();
     return () => {
+      active = false;
       pending.current?.abort();
       pending.current = null;
     };

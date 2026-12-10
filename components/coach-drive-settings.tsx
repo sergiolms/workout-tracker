@@ -10,9 +10,9 @@ export function CoachDriveSettings({ controller: c }: { controller: CoachDriveCo
         Exporta tu plan, entrenamientos, series, cardio y medidas a un archivo privado
         de tu Drive para analizar tu progreso. No incluye fotos, credenciales ni datos del gimnasio virtual.
       </p>
-      <p className="mt-3 text-sm" role="status">
+      <output className="mt-3 block text-sm">
         {c.busy ? 'Conectando o sincronizando…' : !c.enabled ? 'Desactivado' : !c.connected ? 'Activado · pendiente de reconectar Google Drive' : !c.ready ? 'Esperando a Firebase' : 'Activado · sincronización automática'}
-      </p>
+      </output>
       <p className="mt-1 text-xs text-muted-foreground">
         Se actualiza tras los cambios confirmados mientras la app está abierta.
         Google puede requerir que reconectes al recargar o caducar el permiso.

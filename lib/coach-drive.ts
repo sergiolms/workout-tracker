@@ -31,12 +31,15 @@ export function coachSnapshot(state: AppState, exportedAt = new Date().toISOStri
 export type CoachSnapshot = ReturnType<typeof coachSnapshot>;
 export type CoachFile = { id: string; name?: string; webViewLink?: string };
 export class CoachDriveError extends Error {
-  constructor(public readonly status: number) {
+  readonly status: number;
+
+  constructor(status: number) {
     super(status === 401
       ? 'El acceso a Drive ha caducado. Vuelve a conectar Google Drive.'
       : status === 403
         ? 'Drive no ha autorizado la operación. Comprueba el permiso y que la API de Drive esté activada.'
         : 'No se pudo sincronizar con Google Drive (HTTP ' + status + ').');
+    this.status = status;
   }
 }
 
