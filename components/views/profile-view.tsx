@@ -27,6 +27,8 @@ import { HapticCheck } from '@/components/haptic-check';
 import { localDateKey } from '@/lib/local-date';
 import { RecordTrash } from '@/components/record-trash';
 import { useHistorySource } from '@/components/history-source';
+import { CoachDriveSettings } from '@/components/coach-drive-settings';
+import type { CoachDriveController } from '@/hooks/use-coach-drive';
 
 export function ProfileView({
   editable,
@@ -39,6 +41,7 @@ export function ProfileView({
   onGoogleLogin,
   onLogout,
   onOpenGym,
+  coachDrive,
 }: {
   editable: boolean;
   state: AppState;
@@ -50,6 +53,7 @@ export function ProfileView({
   onGoogleLogin: () => void;
   onLogout: () => void;
   onOpenGym?: () => void;
+  coachDrive?: CoachDriveController;
 }) {
   const [view, setView] = useState<'account' | 'appearance' | 'achievements'>(
     'account',
@@ -268,6 +272,7 @@ export function ProfileView({
               />
             </div>
           </section>
+          {user && coachDrive ? <CoachDriveSettings controller={coachDrive} /> : null}
           <section className="mt-4 rounded-2xl border border-border bg-card p-5">
             <h2 className="font-bold">Copias de seguridad</h2>
             <RecordTrash

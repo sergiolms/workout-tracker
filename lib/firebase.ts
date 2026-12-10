@@ -5,6 +5,7 @@ import {
   getAuth,
   GoogleAuthProvider,
   onAuthStateChanged,
+  reauthenticateWithPopup,
   setPersistence,
   signInWithPopup,
   signOut,
@@ -130,6 +131,28 @@ export async function signInWithGoogle(): Promise<FirebaseUser> {
     photoURL: user.photoURL,
     isAnonymous: user.isAnonymous,
   };
+}
+
+// Request the narrow Drive scope only after the user opts in.
+export async function authorizeCoachDrive(uid: string): Promise<string> {
+  const auth = getFirebaseAuth();
+  const user = auth.currentUser;
+  if (!user || user.isAnonymous || user.uid !== uid)
+    throw Error('La cuenta activa ha cambiado.');
+  const provider = new GoogleAuthProvider();
+  provider.addScope('https://www.googleapis.com/auth/drive.file');
+  provider.setCustomParameters({ prompt: 'consent', ...(user.email ? { login_hint: user.email } : {}) });
+  const result = await reauthenticateWithPopup(user, provider);
+  const token = GoogleAuthProvider.credentialFromResult(result)?.accessToken;
+  if (auth.currentUser?.uid !== uid || result.user.uid !== uid)
+    throw Error('La cuenta activa ha cambiado.');
+  if (!token) throw Error('Google no ha concedido acceso a Drive.');
+  return token;
+}
+
+export function isCoachAccountCurrent(uid: string): boolean {
+  const user = getFirebaseAuth().currentUser;
+  return Boolean(user && !user.isAnonymous && user.uid === uid);
 }
 
 export async function signOutFirebase() {

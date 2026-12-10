@@ -22,6 +22,7 @@ import { MotionSurface } from '@/components/motion-surface';
 import { useSwipeNavigation } from '@/hooks/use-swipe-navigation';
 import { useInteractionFeedback } from '@/hooks/use-interaction-feedback';
 import { useWorkoutAccount } from '@/hooks/use-workout-account';
+import { useCoachDrive } from '@/hooks/use-coach-drive';
 import { useGymRoute } from '@/hooks/use-gym-route';
 import { useAppUpdates } from '@/hooks/use-app-updates';
 import { useSystemTheme } from '@/hooks/use-system-theme';
@@ -83,6 +84,7 @@ export default function HomePage() {
     localImport,
     dismissLocalImport,
   } = useWorkoutAccount();
+  const coachDrive = useCoachDrive(firebaseUser?.uid ?? null, cloudReady && !syncing, state.cloudRevision, state.updatedAt);
   const runningWorkout = currentWorkout(state);
   const [requestFinish, setRequestFinish] = useState(0);
   const [tab, setTab] = useState<Tab>('today');
@@ -261,6 +263,7 @@ export default function HomePage() {
         state={state}
         updateState={updateState}
         user={firebaseUser}
+        coachDrive={coachDrive}
       />
     );
 
@@ -470,6 +473,7 @@ export default function HomePage() {
                                   state={state}
                                   updateState={updateState}
                                   user={firebaseUser}
+                                  coachDrive={coachDrive}
                                 />
                               ) : (
                                 content
